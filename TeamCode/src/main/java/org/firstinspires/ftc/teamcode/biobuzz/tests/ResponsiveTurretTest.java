@@ -236,12 +236,8 @@ public class ResponsiveTurretTest extends LinearOpMode {
                 .setTagFamily(
                         AprilTagProcessor.TagFamily.TAG_36h11
                 )
-                .setLensIntrinsics(
-                        822.317,
-                        822.317,
-                        319.495,
-                        242.502
-                )
+                //.setLensIntrinsics(822.317, 822.317, 319.495, 242.502)
+                .setLensIntrinsics(539.0239404, 539.0239404, 316.450283269, 236.364794005)
                 .build();
 
         aprilTag.setDecimation(2);
