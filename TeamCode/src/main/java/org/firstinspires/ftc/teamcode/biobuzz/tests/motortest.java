@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.biobuzz;
+package org.firstinspires.ftc.teamcode.biobuzz.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
