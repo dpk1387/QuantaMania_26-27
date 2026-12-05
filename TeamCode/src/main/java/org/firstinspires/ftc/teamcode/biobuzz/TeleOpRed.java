@@ -14,6 +14,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.reusable.DriveTrain;
+import org.firstinspires.ftc.teamcode.reusable.Intake;
+import org.firstinspires.ftc.teamcode.reusable.Shooter;
+import org.firstinspires.ftc.teamcode.reusable.Utilities;
+import org.firstinspires.ftc.teamcode.reusable.Vision;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
@@ -23,12 +28,15 @@ import java.util.List;
 
 import android.util.Size;
 
-import org.firstinspires.ftc.teamcode.biobuzz.reusable.*;
-
 @TeleOp(name="TeleOp Red")
 
 public class TeleOpRed extends LinearOpMode
 {
+    private DriveTrain drivetrain;
+    private Intake intake;
+    private Shooter shoot;
+    private Vision vision;
+
     private final double SPEED_GAIN = 0;
     private final double STRAFE_GAIN = 0;
     private final double TURN_GAIN = 0;
@@ -38,8 +46,8 @@ public class TeleOpRed extends LinearOpMode
     private DcMotor backLeftDrive;  //  Used to control the left back drive wheel
     private DcMotor backRightDrive;  //  Used to control the right back drive wheel
 
-    private DcMotorEx intake;
-    private DcMotorEx shooter;
+    private DcMotorEx ballIntake;
+    private DcMotorEx ballShooter;
     private Servo turret;
     private Servo gate;
     private Servo flowerIntake;
@@ -216,16 +224,12 @@ public class TeleOpRed extends LinearOpMode
         // Initialize the hardware variables. Note that the strings used here as parameters
         // to 'get' must match the names assigned during the robot configuration.
         // step (using the FTC Robot Controller app on the phone).
-
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "frontLeftWheel"); //frontLeftWheel
-        frontRightDrive = hardwareMap.get(DcMotor.class, "frontRightWheel");//frontRightWheel
-        backLeftDrive = hardwareMap.get(DcMotor.class, "backLeftWheel"); //backLeftWheel
-        backRightDrive = hardwareMap.get(DcMotor.class, "backRightWheel");//backRightWheel
+        
 
         //1. need initial the shooter, intake1, 2, turret
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        ballShooter = hardwareMap.get(DcMotorEx.class, "shooter");
 
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        ballIntake = hardwareMap.get(DcMotorEx.class, "intake");
         flowerIntake = hardwareMap.get(Servo.class, "flowerIntake");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
@@ -241,10 +245,10 @@ public class TeleOpRed extends LinearOpMode
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        shooter.setDirection(DcMotor.Direction.REVERSE);
-        intake.setDirection(DcMotor.Direction.REVERSE);
+        ballShooter.setDirection(DcMotor.Direction.REVERSE);
+        ballIntake.setDirection(DcMotor.Direction.REVERSE);
 
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        ballShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     public void initVision() {
@@ -297,49 +301,33 @@ public class TeleOpRed extends LinearOpMode
     }
 
     private void updateAprilTag() {
-        targetFound = false;
-        desiredCluster = null;
+        AprilTagClusterDetection desiredCluster =
+                vision.getBestCluster();
 
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        if (desiredCluster != null) {
 
-        double bestPercentFound = -1;
-
-        for (AprilTagDetection detection : currentDetections) {
-            if (!(detection instanceof AprilTagClusterDetection)) {
-                continue;
-            }
-
-            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
-
-            if (cluster.metadata == null) {
-                continue;
-            }
-
-            if (Math.abs(detection.ftcPose.roll) >= 90) {
-                continue;
-            }
-
-            if (cluster.percentClusterFound > bestPercentFound) {
-                bestPercentFound = cluster.percentClusterFound;
-                desiredCluster = cluster;
-                targetFound = true;
-            }
-        }
-
-        if (targetFound) {
             double tagBearing = desiredCluster.ftcPose.bearing;
 
-            telemetry.addData("Selected Cluster", desiredCluster.metadata.name);
-            telemetry.addData("Percent Found", bestPercentFound);
+            telemetry.addData(
+                    "Selected Cluster",
+                    desiredCluster.metadata.name
+            );
+
+            telemetry.addData(
+                    "Percent Found",
+                    desiredCluster.percentClusterFound
+            );
+
             telemetry.addData("Bearing", tagBearing);
-            telemetry.addData("Range", desiredCluster.ftcPose.range);
+
+            telemetry.addData(
+                    "Range",
+                    desiredCluster.ftcPose.range
+            );
+
         } else {
             telemetry.addData("Target", "Not found");
         }
-    }
-
-    public void parkInLoadingZone() {
-
     }
 
     public void initPinpoint() {
@@ -392,16 +380,16 @@ public class TeleOpRed extends LinearOpMode
     }
 
     public void runIntake(double intakePower){
-        intake.setPower(intakePower);
+        ballIntake.setPower(intakePower);
     }
 
     public void shootManual(double base){
-        shooter.setVelocity(base);
+        ballShooter.setVelocity(base);
         //shooter2.setVelocity((double) (base * SHOOTER_GEAR_RATIO));
     }
 
     public void getTelemetry() {
-        telemetry.addData("Shooter Velocity", shooter.getVelocity());
+        telemetry.addData("Shooter Velocity", ballShooter.getVelocity());
         telemetry.addData("Turret Voltage", voltage);
         telemetry.addData("Turret Position", turret.getPosition());
         telemetry.update();

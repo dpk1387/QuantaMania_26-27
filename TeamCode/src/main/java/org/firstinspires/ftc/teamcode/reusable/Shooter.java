@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.biobuzz.reusable;
+package org.firstinspires.ftc.teamcode.reusable;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;

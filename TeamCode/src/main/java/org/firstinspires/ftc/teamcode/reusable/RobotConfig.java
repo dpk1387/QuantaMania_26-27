@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.biobuzz.reusable;
+package org.firstinspires.ftc.teamcode.reusable;
 
 public class RobotConfig {
     public static class Drive {
@@ -52,8 +52,10 @@ public class RobotConfig {
     }
 
     public static class Intake {
-        public static final String MOTOR = "intake";
-        public static final String MOTOR_2 = "intake2"; // if we use a second motor for intake
+        public static final String INTAKE = "intake";
+        public static final String INTAKE_2 = "intake2"; // if we use a second motor for intake
+
+        public static final boolean REVERSED = true;
 
         public static final String FLOWER_INTAKE = "flowerIntake";
         public static final double FLOWER_UP = 0.9;
@@ -64,7 +66,7 @@ public class RobotConfig {
 
     public static class Vision {
 
-        public static final String CAMERA = "Webcam 1";
+        public static final String CAMERA_NAME = "Webcam 1";
 
         public static final int CAMERA_WIDTH = 640;
         public static final int CAMERA_HEIGHT = 480;
