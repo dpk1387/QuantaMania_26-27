@@ -5,7 +5,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Utilities { // math utilities
-    public class MathUtils {
+    public static class MathUtils {
         public double clamp(double value, double min, double max) {
             return Math.max(min, Math.min(max, value));
         }
@@ -19,7 +19,7 @@ public class Utilities { // math utilities
         }
     }
 
-    public class Toggle { // for buttons that toggle between 2 states
+    public static class Toggle { // for buttons that toggle between 2 states
         private boolean state;
         private boolean previousButton;
 

@@ -265,6 +265,12 @@ public final class MecanumDrive {
         rightFront.setPower(wheelVels.rightFront.get(0) / maxPowerMag);
     }
 
+    // joystick control
+    public void manualDrive(double forward, double strafe, double turn) {
+        PoseVelocity2d powers = new PoseVelocity2d(new Vector2d(forward, strafe), turn);
+        setDrivePowers(powers);
+    }
+
     public final class FollowTrajectoryAction implements Action {
         public final TimeTrajectory timeTrajectory;
         private double beginTs = -1;
